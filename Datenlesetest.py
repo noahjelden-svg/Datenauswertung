@@ -21,7 +21,6 @@ query_api = client.query_api()
 query = f'''
 from(bucket: "{bucket}")
   |> range(start: -30d)
-  |> filter(fn: (r) => r._measurement == "sensor")
 '''
 
 # --- 4. Abfrage ausführen ---

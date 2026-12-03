@@ -1,36 +1,36 @@
 import os
-from influxdb_client import InfluxDBClient
+from influxdb_client_3 import InfluxDBClient3
 
 # --- Konfiguration ---
-url    = "http://localhost:8086"
-org    = "meine_org"
-bucket = "wetterdaten"
+host = "http://localhost:8181"   # v3-Port, nicht 8086
+database = "wetterdaten"         # In v3 heißt es database, nicht bucket
 
 # Token aus Datei auf dem Desktop lesen
 token_pfad = os.path.expanduser("~/Desktop/Token")
 with open(token_pfad, "r", encoding="utf-8") as f:
     token = f.read().strip()
 
-# --- 1. Client erstellen (MUSS vor query_api kommen) ---
-client = InfluxDBClient(url=url, token=token, org=org)
+# --- v3-Client erstellen ---
+client = InfluxDBClient3(
+    host=host,
+    token=token,
+    database=database
+)
 
-# --- 2. Query-API holen ---
-query_api = client.query_api()
+# --- SQL-Abfrage definieren (v3 unterstützt kein Flux) ---
+query = """
+SELECT *
+FROM sensor
+WHERE time >= now() - INTERVAL '30 days'
+ORDER BY time
+"""
 
-# --- 3. Flux-Query definieren ---
-query = f'''
-from(bucket: "{bucket}")
-  |> range(start: -30d)
-'''
+# --- Abfrage ausführen, Ergebnis ist eine pyarrow.Table ---
+table = client.query(query=query, language="sql")
 
-# --- 4. Abfrage ausführen ---
-tables = query_api.query(query, org=org)
+# --- Ergebnisse ausgeben (zur besseren Lesbarkeit in pandas umwandeln) ---
+df = table.to_pandas()
+print(df)
 
-# --- 5. Ergebnisse ausgeben ---
-for table in tables:
-    for record in table.records:
-        print(record.get_time(), record.get_measurement(),
-              record.get_field(), record.get_value())
-
-# --- 6. Client schließen ---
+# --- Client schließen ---
 client.close()

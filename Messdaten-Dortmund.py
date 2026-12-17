@@ -13,7 +13,7 @@ INFLUX_HOST = "http://localhost:8181"
 INFLUX_DATABASE = "wetterdaten"
 INFLUX_MEASUREMENT = "klimasensoren_dortmund"
 
-TOKEN_PFAD = os.path.expanduser("~/Desktop/Token")
+TOKEN_PFAD = os.paINFLUX_MEASUREMENTINFLUX_MEASUREMENTth.expanduser("~/Desktop/Token")
 with open(TOKEN_PFAD, "r", encoding="utf-8") as f:
     INFLUX_TOKEN = f.read().strip()
 
